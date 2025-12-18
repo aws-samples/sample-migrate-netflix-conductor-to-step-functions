@@ -1,0 +1,69 @@
+{
+  "name": "complete_success_workflow",
+  "description": "Complete successful workflow for both audio and video",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_info_extraction",
+      "taskReferenceName": "extract_media_info",
+      "inputParameters": {
+        "http_request": {
+          "uri": "https://httpbin.org/delay/1",
+          "method": "GET"
+        }
+      },
+      "type": "HTTP",
+      "retryCount": 1,
+      "timeoutSeconds": 15
+    },
+    {
+      "name": "media_type_decision",
+      "taskReferenceName": "decide_processing",
+      "inputParameters": {
+        "mediaType": "${workflow.input.mediaType}"
+      },
+      "type": "DECISION",
+      "caseValueParam": "mediaType",
+      "decisionCases": {
+        "video": [
+          {
+            "name": "video_proxy_generation",
+            "taskReferenceName": "create_video_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://httpbin.org/delay/1",
+                "method": "GET"
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 15
+          }
+        ],
+        "audio": [
+          {
+            "name": "audio_proxy_generation",
+            "taskReferenceName": "create_audio_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://httpbin.org/delay/1",
+                "method": "GET"
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 15
+          }
+        ]
+      }
+    }
+  ],
+  "inputParameters": ["workflowId", "mediaFile", "outputBucket", "mediaType"],
+  "outputParameters": {
+    "workflowId": "${workflow.input.workflowId}",
+    "status": "${workflow.status}",
+    "mediaType": "${workflow.input.mediaType}"
+  },
+  "timeoutSeconds": 120,
+  "restartable": true
+}

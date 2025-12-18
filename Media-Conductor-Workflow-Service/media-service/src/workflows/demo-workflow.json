@@ -1,0 +1,77 @@
+{
+  "name": "demo_media_workflow",
+  "description": "Demo workflow for testing Conductor setup",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_validation",
+      "taskReferenceName": "validate_media",
+      "inputParameters": {
+        "mediaFile": "${workflow.input.mediaFile}",
+        "workflowId": "${workflow.input.workflowId}"
+      },
+      "type": "SIMPLE",
+      "retryCount": 1,
+      "timeoutSeconds": 60
+    },
+    {
+      "name": "processing_decision",
+      "taskReferenceName": "decide_processing",
+      "inputParameters": {
+        "mediaType": "video"
+      },
+      "type": "DECISION",
+      "caseValueParam": "mediaType",
+      "decisionCases": {
+        "video": [
+          {
+            "name": "video_processing",
+            "taskReferenceName": "process_video",
+            "inputParameters": {
+              "inputFile": "${workflow.input.mediaFile}",
+              "outputBucket": "${workflow.input.outputBucket}"
+            },
+            "type": "SIMPLE",
+            "retryCount": 1,
+            "timeoutSeconds": 300
+          }
+        ],
+        "audio": [
+          {
+            "name": "audio_processing",
+            "taskReferenceName": "process_audio",
+            "inputParameters": {
+              "inputFile": "${workflow.input.mediaFile}",
+              "outputBucket": "${workflow.input.outputBucket}"
+            },
+            "type": "SIMPLE",
+            "retryCount": 1,
+            "timeoutSeconds": 300
+          }
+        ]
+      },
+      "defaultCase": [
+        {
+          "name": "unsupported_format",
+          "taskReferenceName": "handle_unsupported",
+          "inputParameters": {
+            "message": "Unsupported media format"
+          },
+          "type": "SIMPLE"
+        }
+      ]
+    }
+  ],
+  "inputParameters": [
+    "workflowId",
+    "mediaFile",
+    "outputBucket"
+  ],
+  "outputParameters": {
+    "workflowId": "${workflow.input.workflowId}",
+    "status": "${workflow.status}",
+    "processedFile": "${decide_processing.output}"
+  },
+  "timeoutSeconds": 1800,
+  "restartable": true
+}

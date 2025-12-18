@@ -1,0 +1,12 @@
+FROM --platform=linux/amd64 node:18-slim
+
+WORKDIR /app
+
+# Install dependencies
+RUN npm install express @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb @aws-sdk/client-s3
+
+# Create server file
+RUN echo "const express = require('express'); const app = express(); app.use(express.json()); app.post('/media-info', (req, res) => { const { workflowId, mediaFile } = req.body; const mediaType = mediaFile.key.includes('.mp4') ? 'video' : 'audio'; res.json({ mediaInfo: { type: mediaType, duration: 120, bitrate: 1000000 }, assetType: mediaType, mediaType, status: 'COMPLETED' }); }); app.listen(3000, () => console.log('Media Info service on port 3000'));" > server.js
+
+EXPOSE 3000
+CMD ["node", "server.js"]

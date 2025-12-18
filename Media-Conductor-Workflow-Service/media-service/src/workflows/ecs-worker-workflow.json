@@ -1,0 +1,66 @@
+{
+  "name": "ecs_worker_workflow",
+  "description": "Media workflow using ECS task workers",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_info_task",
+      "taskReferenceName": "extract_media_info",
+      "inputParameters": {
+        "workflowId": "${workflow.input.workflowId}",
+        "mediaFile": "${workflow.input.mediaFile}"
+      },
+      "type": "SIMPLE",
+      "retryCount": 1,
+      "timeoutSeconds": 60
+    },
+    {
+      "name": "media_type_decision",
+      "taskReferenceName": "decide_processing",
+      "inputParameters": {
+        "mediaType": "${extract_media_info.output.mediaInfo.type}"
+      },
+      "type": "DECISION",
+      "caseValueParam": "mediaType",
+      "decisionCases": {
+        "video": [
+          {
+            "name": "video_proxy_task",
+            "taskReferenceName": "create_video_proxy",
+            "inputParameters": {
+              "workflowId": "${workflow.input.workflowId}",
+              "mediaFile": "${workflow.input.mediaFile}",
+              "outputBucket": "${workflow.input.outputBucket}"
+            },
+            "type": "SIMPLE",
+            "retryCount": 1,
+            "timeoutSeconds": 120
+          }
+        ],
+        "audio": [
+          {
+            "name": "audio_proxy_task",
+            "taskReferenceName": "create_audio_proxy",
+            "inputParameters": {
+              "workflowId": "${workflow.input.workflowId}",
+              "mediaFile": "${workflow.input.mediaFile}",
+              "outputBucket": "${workflow.input.outputBucket}"
+            },
+            "type": "SIMPLE",
+            "retryCount": 1,
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    }
+  ],
+  "inputParameters": ["workflowId", "mediaFile", "outputBucket"],
+  "outputParameters": {
+    "workflowId": "${workflow.input.workflowId}",
+    "status": "${workflow.status}",
+    "mediaInfo": "${extract_media_info.output.mediaInfo}",
+    "proxyGenerated": "${decide_processing.output}"
+  },
+  "timeoutSeconds": 300,
+  "restartable": true
+}

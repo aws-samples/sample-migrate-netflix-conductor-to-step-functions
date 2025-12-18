@@ -1,0 +1,112 @@
+{
+  "name": "fast_media_processing_workflow",
+  "description": "Fast media processing workflow for validation",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_info_extraction",
+      "taskReferenceName": "extract_media_info",
+      "inputParameters": {
+        "http_request": {
+          "uri": "https://httpbin.org/post",
+          "method": "POST",
+          "body": {
+            "workflowId": "${workflow.input.workflowId}",
+            "mediaFile": "${workflow.input.mediaFile}",
+            "action": "media_info_extraction"
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      },
+      "type": "HTTP",
+      "retryCount": 1,
+      "timeoutSeconds": 30
+    },
+    {
+      "name": "media_type_decision",
+      "taskReferenceName": "decide_processing",
+      "inputParameters": {
+        "mediaType": "video"
+      },
+      "type": "DECISION",
+      "caseValueParam": "mediaType",
+      "decisionCases": {
+        "video": [
+          {
+            "name": "video_proxy_generation",
+            "taskReferenceName": "create_video_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://httpbin.org/post",
+                "method": "POST",
+                "body": {
+                  "workflowId": "${workflow.input.workflowId}",
+                  "mediaFile": "${workflow.input.mediaFile}",
+                  "action": "video_proxy_generation",
+                  "outputBucket": "${workflow.input.outputBucket}",
+                  "outputPrefix": "proxied/"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 30
+          }
+        ],
+        "audio": [
+          {
+            "name": "audio_proxy_generation",
+            "taskReferenceName": "create_audio_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://httpbin.org/post",
+                "method": "POST",
+                "body": {
+                  "workflowId": "${workflow.input.workflowId}",
+                  "mediaFile": "${workflow.input.mediaFile}",
+                  "action": "audio_proxy_generation",
+                  "outputBucket": "${workflow.input.outputBucket}",
+                  "outputPrefix": "proxied/"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 30
+          }
+        ]
+      },
+      "defaultCase": [
+        {
+          "name": "unsupported_media",
+          "taskReferenceName": "handle_unsupported",
+          "inputParameters": {
+            "message": "Media type not supported"
+          },
+          "type": "SIMPLE"
+        }
+      ]
+    }
+  ],
+  "inputParameters": [
+    "workflowId",
+    "mediaFile",
+    "outputBucket"
+  ],
+  "outputParameters": {
+    "workflowId": "${workflow.input.workflowId}",
+    "status": "${workflow.status}",
+    "mediaInfo": "${extract_media_info.output.response.body}",
+    "proxyGenerated": "${decide_processing.output}"
+  },
+  "timeoutSeconds": 300,
+  "restartable": true
+}

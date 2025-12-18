@@ -1,0 +1,54 @@
+{
+  "name": "media-stepfunction-workflow-service",
+  "version": "1.0.0",
+  "description": "AWS StepFunctions-based media processing orchestration platform",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "cdk": "cdk",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy",
+    "synth": "cdk synth",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write .",
+    "setup": "npm install && npm run build"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.119",
+    "@types/jest": "^29.5.5",
+    "@types/node": "^20.6.0",
+    "@typescript-eslint/eslint-plugin": "^6.7.0",
+    "@typescript-eslint/parser": "^6.7.0",
+    "aws-cdk": "^2.95.1",
+    "eslint": "^8.49.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.0.3",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.414.0",
+    "@aws-sdk/client-eventbridge": "^3.414.0",
+    "@aws-sdk/client-mediaconvert": "^3.414.0",
+    "@aws-sdk/client-s3": "^3.414.0",
+    "@aws-sdk/client-sfn": "^3.414.0",
+    "@aws-sdk/client-sqs": "^3.414.0",
+    "@aws-sdk/lib-dynamodb": "^3.414.0",
+    "aws-cdk-lib": "^2.95.1",
+    "constructs": "^10.2.70"
+  },
+  "keywords": [
+    "aws",
+    "stepfunctions",
+    "media-processing",
+    "cdk",
+    "typescript"
+  ],
+  "author": "AWS Media Processing Team",
+  "license": "MIT"
+}

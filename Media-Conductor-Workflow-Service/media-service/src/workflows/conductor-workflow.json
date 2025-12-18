@@ -1,0 +1,70 @@
+{
+  "name": "ecs_worker_workflow",
+  "description": "Media processing workflow",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_info_task",
+      "taskReferenceName": "media_info",
+      "type": "HTTP",
+      "timeoutSeconds": 120,
+      "inputParameters": {
+        "http_request": {
+          "uri": "${workflow.input.apiEndpoint}media-info",
+          "method": "POST",
+          "body": {
+            "workflowId": "${workflow.input.workflowId}",
+            "mediaFile": "${workflow.input.mediaFile}"
+          },
+          "contentType": "application/json",
+          "readTimeout": 60000,
+          "connectTimeout": 10000
+        }
+      }
+    },
+    {
+      "name": "mediaconvert_task",
+      "taskReferenceName": "mediaconvert",
+      "type": "HTTP",
+      "timeoutSeconds": 120,
+
+      "inputParameters": {
+        "http_request": {
+          "uri": "${workflow.input.apiEndpoint}mediaconvert",
+          "method": "POST",
+          "body": {
+            "workflowId": "${workflow.input.workflowId}",
+            "mediaFile": "${workflow.input.mediaFile}",
+            "outputBucket": "${workflow.input.outputBucket}",
+            "mediaInfo": "${media_info.output.response.body.outputData.mediaInfo}"
+          },
+          "contentType": "application/json",
+          "readTimeout": 60000,
+          "connectTimeout": 10000
+        }
+      }
+    },
+    {
+      "name": "workflow_completion_task",
+      "taskReferenceName": "workflow_completion",
+      "type": "HTTP",
+      "timeoutSeconds": 120,
+      "inputParameters": {
+        "http_request": {
+          "uri": "${workflow.input.apiEndpoint}workflow-completion",
+          "method": "POST",
+          "body": {
+            "workflowId": "${workflow.input.workflowId}",
+            "status": "COMPLETED"
+          },
+          "contentType": "application/json",
+          "readTimeout": 60000,
+          "connectTimeout": 10000
+        }
+      }
+    }
+  ],
+  "schemaVersion": 2,
+  "restartable": true,
+  "ownerEmail": "admin@example.com"
+}

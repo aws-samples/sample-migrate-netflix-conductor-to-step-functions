@@ -1,0 +1,48 @@
+services:
+  # Netflix Conductor Server
+  conductor-server:
+    image: conductoross/conductor-standalone:3.15.0
+    container_name: conductor-server
+    ports:
+      - "8080:8080"
+    environment:
+      - conductor.db.type=memory
+    networks:
+      - conductor-network
+
+
+
+  # LocalStack for AWS services
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,dynamodb,lambda,apigateway,events
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./local/localstack:/tmp/localstack"
+    networks:
+      - conductor-network
+
+  # DynamoDB Admin UI
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin
+    container_name: dynamodb-admin
+    ports:
+      - "8001:8001"
+    environment:
+      - DYNAMO_ENDPOINT=http://localstack:4566
+    depends_on:
+      - localstack
+    networks:
+      - conductor-network
+
+networks:
+  conductor-network:
+    driver: bridge

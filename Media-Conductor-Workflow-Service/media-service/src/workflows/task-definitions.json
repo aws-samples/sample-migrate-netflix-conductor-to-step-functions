@@ -1,0 +1,53 @@
+[
+  {
+    "name": "extract_media_info",
+    "description": "Extract media information from uploaded file",
+    "retryCount": 3,
+    "timeoutSeconds": 300,
+    "inputKeys": ["s3Bucket", "s3Key", "workflowId"],
+    "outputKeys": ["mediaInfo", "duration", "format"],
+    "timeoutPolicy": "TIME_OUT_WF",
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 60,
+    "responseTimeoutSeconds": 300,
+    "concurrentExecLimit": 100,
+    "inputTemplate": {},
+    "rateLimitPerFrequency": 0,
+    "rateLimitFrequencyInSeconds": 1,
+    "ownerEmail": "media-conductor@example.com"
+  },
+  {
+    "name": "process_media_convert",
+    "description": "Process media file using AWS MediaConvert",
+    "retryCount": 2,
+    "timeoutSeconds": 1800,
+    "inputKeys": ["s3Bucket", "s3Key", "workflowId", "mediaInfo"],
+    "outputKeys": ["jobId", "outputLocation", "status"],
+    "timeoutPolicy": "TIME_OUT_WF",
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 120,
+    "responseTimeoutSeconds": 1800,
+    "concurrentExecLimit": 50,
+    "inputTemplate": {},
+    "rateLimitPerFrequency": 0,
+    "rateLimitFrequencyInSeconds": 1,
+    "ownerEmail": "media-conductor@example.com"
+  },
+  {
+    "name": "complete_workflow",
+    "description": "Complete workflow and update status",
+    "retryCount": 3,
+    "timeoutSeconds": 60,
+    "inputKeys": ["workflowId", "mediaConvertJobId", "outputLocation"],
+    "outputKeys": ["status", "completedAt"],
+    "timeoutPolicy": "TIME_OUT_WF",
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 30,
+    "responseTimeoutSeconds": 60,
+    "concurrentExecLimit": 100,
+    "inputTemplate": {},
+    "rateLimitPerFrequency": 0,
+    "rateLimitFrequencyInSeconds": 1,
+    "ownerEmail": "media-conductor@example.com"
+  }
+]

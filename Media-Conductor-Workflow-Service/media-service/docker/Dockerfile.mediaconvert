@@ -1,0 +1,12 @@
+FROM --platform=linux/amd64 node:18-slim
+
+WORKDIR /app
+
+# Install dependencies
+RUN npm install express @aws-sdk/client-mediaconvert @aws-sdk/client-s3 @aws-sdk/lib-dynamodb
+
+# Create server file
+RUN echo "const express = require('express'); const app = express(); app.use(express.json()); app.post('/mediaconvert', (req, res) => { const { workflowId, mediaFile, mediaInfo } = req.body; const jobId = 'job-' + Date.now(); res.json({ jobId, jobArn: 'arn:aws:mediaconvert:us-east-1:123456789012:jobs/' + jobId, jobStatus: 'SUBMITTED', outputLocation: 's3://output-bucket/processed/', originalLocation: 's3://output-bucket/processed/original/' + mediaFile.key.split('/').pop(), proxyGenerated: true, assetType: mediaInfo.type, status: 'COMPLETED' }); }); app.listen(3000, () => console.log('MediaConvert service on port 3000'));" > server.js
+
+EXPOSE 3000
+CMD ["node", "server.js"]

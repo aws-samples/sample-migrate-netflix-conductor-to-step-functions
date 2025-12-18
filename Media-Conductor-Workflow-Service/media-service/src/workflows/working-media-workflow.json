@@ -1,0 +1,112 @@
+{
+  "name": "working_media_processing_workflow",
+  "description": "Working media processing workflow with mock HTTP responses",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "media_info_extraction",
+      "taskReferenceName": "extract_media_info",
+      "inputParameters": {
+        "http_request": {
+          "uri": "https://httpbin.org/post",
+          "method": "POST",
+          "body": {
+            "workflowId": "${workflow.input.workflowId}",
+            "mediaFile": "${workflow.input.mediaFile}",
+            "action": "media_info_extraction"
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      },
+      "type": "HTTP",
+      "retryCount": 1,
+      "timeoutSeconds": 60
+    },
+    {
+      "name": "media_type_decision",
+      "taskReferenceName": "decide_processing",
+      "inputParameters": {
+        "mediaType": "video"
+      },
+      "type": "DECISION",
+      "caseValueParam": "mediaType",
+      "decisionCases": {
+        "video": [
+          {
+            "name": "video_proxy_generation",
+            "taskReferenceName": "create_video_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://vdobo6okuj.execute-api.us-east-1.amazonaws.com/dev/mediaconvert",
+                "method": "POST",
+                "body": {
+                  "workflowId": "${workflow.input.workflowId}",
+                  "mediaFile": "${workflow.input.mediaFile}",
+                  "mediaInfo": {"type": "video", "duration": 120, "format": "mp4"},
+                  "outputBucket": "${workflow.input.outputBucket}",
+                  "outputPrefix": "proxied/"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 300
+          }
+        ],
+        "audio": [
+          {
+            "name": "audio_proxy_generation",
+            "taskReferenceName": "create_audio_proxy",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://vdobo6okuj.execute-api.us-east-1.amazonaws.com/dev/mediaconvert",
+                "method": "POST",
+                "body": {
+                  "workflowId": "${workflow.input.workflowId}",
+                  "mediaFile": "${workflow.input.mediaFile}",
+                  "mediaInfo": {"type": "audio", "duration": 180, "format": "mp3"},
+                  "outputBucket": "${workflow.input.outputBucket}",
+                  "outputPrefix": "proxied/"
+                },
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              }
+            },
+            "type": "HTTP",
+            "retryCount": 1,
+            "timeoutSeconds": 300
+          }
+        ]
+      },
+      "defaultCase": [
+        {
+          "name": "unsupported_media",
+          "taskReferenceName": "handle_unsupported",
+          "inputParameters": {
+            "message": "Media type not supported"
+          },
+          "type": "SIMPLE"
+        }
+      ]
+    }
+  ],
+  "inputParameters": [
+    "workflowId",
+    "mediaFile",
+    "outputBucket"
+  ],
+  "outputParameters": {
+    "workflowId": "${workflow.input.workflowId}",
+    "status": "${workflow.status}",
+    "mediaInfo": "${extract_media_info.output.response.body}",
+    "proxyGenerated": "${decide_processing.output}"
+  },
+  "timeoutSeconds": 1800,
+  "restartable": true
+}
