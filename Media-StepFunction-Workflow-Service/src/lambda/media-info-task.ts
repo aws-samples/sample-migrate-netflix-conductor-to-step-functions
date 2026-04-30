@@ -22,7 +22,7 @@ interface MediaInfo {
 }
 
 export const handler: Handler<MediaInfoInput> = async (event) => {
-  console.log('Extracting media info:', JSON.stringify(event, null, 2));
+  console.log('Extracting media info:', { workflowId: event.workflowId, format: event.inputKey?.split('.').pop() });
 
   const { workflowId, inputBucket, inputKey } = event;
 
@@ -53,7 +53,7 @@ export const handler: Handler<MediaInfoInput> = async (event) => {
 
     // Update workflow state
     await dynamoClient.send(new UpdateCommand({
-      TableName: process.env.WORKFLOW_TABLE!,
+      TableName: process.env.WORKFLOW_TABLE ?? (() => { throw new Error('WORKFLOW_TABLE not set'); })(),
       Key: {
         workflowId,
         timestamp: Date.now(),
@@ -78,7 +78,7 @@ export const handler: Handler<MediaInfoInput> = async (event) => {
     console.error('Error extracting media info:', error);
 
     await dynamoClient.send(new UpdateCommand({
-      TableName: process.env.WORKFLOW_TABLE!,
+      TableName: process.env.WORKFLOW_TABLE ?? (() => { throw new Error('WORKFLOW_TABLE not set'); })(),
       Key: {
         workflowId,
         timestamp: Date.now(),

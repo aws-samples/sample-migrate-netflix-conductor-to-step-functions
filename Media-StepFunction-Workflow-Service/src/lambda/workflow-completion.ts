@@ -27,7 +27,7 @@ interface WorkflowCompletionInput {
 }
 
 export const handler: Handler<WorkflowCompletionInput> = async (event) => {
-  console.log('Completing workflow:', JSON.stringify(event, null, 2));
+  console.log('Completing workflow:', { workflowId: event.workflowId, jobId: event.mediaConvertJobId });
 
   const { workflowId, mediaConvertJobId } = event;
 
@@ -71,7 +71,7 @@ export const handler: Handler<WorkflowCompletionInput> = async (event) => {
     }
 
     await dynamoClient.send(new UpdateCommand({
-      TableName: process.env.WORKFLOW_TABLE!,
+      TableName: process.env.WORKFLOW_TABLE ?? (() => { throw new Error('WORKFLOW_TABLE not set'); })(),
       Key: {
         workflowId,
         timestamp: Date.now(),
@@ -112,7 +112,7 @@ export const handler: Handler<WorkflowCompletionInput> = async (event) => {
     console.error('Error completing workflow:', error);
     
     await dynamoClient.send(new UpdateCommand({
-      TableName: process.env.WORKFLOW_TABLE!,
+      TableName: process.env.WORKFLOW_TABLE ?? (() => { throw new Error('WORKFLOW_TABLE not set'); })(),
       Key: {
         workflowId,
         timestamp: Date.now(),

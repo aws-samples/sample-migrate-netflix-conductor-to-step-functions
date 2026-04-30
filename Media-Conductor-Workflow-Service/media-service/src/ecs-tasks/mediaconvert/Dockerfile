@@ -10,6 +10,10 @@ RUN npm ci --only=production
 COPY dist/ ./dist/
 COPY src/ ./src/
 
+# Create non-root user for security
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+USER appuser
+
 # Expose port
 EXPOSE 3000
 

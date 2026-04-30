@@ -20,7 +20,7 @@ interface MediaConvertInput {
 }
 
 export const handler: Handler<MediaConvertInput> = async (event) => {
-  console.log('Creating MediaConvert job:', JSON.stringify(event, null, 2));
+  console.log('Creating MediaConvert job:', { workflowId: event.workflowId, format: event.mediaInfo?.format });
 
   const { workflowId, inputBucket, inputKey, mediaInfo } = event;
 
@@ -41,7 +41,7 @@ export const handler: Handler<MediaConvertInput> = async (event) => {
     const jobSettings = createJobSettings(inputBucket, inputKey, mediaInfo);
     
     const createJobResponse = await mediaConvertClient.send(new CreateJobCommand({
-      Role: process.env.MEDIACONVERT_ROLE_ARN!,
+      Role: process.env.MEDIACONVERT_ROLE_ARN ?? (() => { throw new Error('MEDIACONVERT_ROLE_ARN not set'); })(),
       Settings: jobSettings,
       Queue: 'Default',
       UserMetadata: {
@@ -107,7 +107,7 @@ function createJobSettings(inputBucket: string, inputKey: string, mediaInfo: any
   const sanitizedInputBucket = inputBucket.replace(/[<>"'&]/g, '');
   
   const inputUri = `s3://${sanitizedInputBucket}/${sanitizedInputKey}`;
-  const outputBucket = process.env.OUTPUT_BUCKET!;
+  const outputBucket = process.env.OUTPUT_BUCKET ?? (() => { throw new Error('OUTPUT_BUCKET not set'); })();
   const outputKeyPrefix = sanitizedInputKey.split('.')[0];
 
   const settings: any = {

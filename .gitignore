@@ -1,0 +1,7 @@
+node_modules/
+threat-modeling-mcp-server/
+.threatmodel/
+.threatmodel/
+THREAT_MODEL_AWS_SA_FORMAT.md
+THREAT_MODEL.md
+*.docx

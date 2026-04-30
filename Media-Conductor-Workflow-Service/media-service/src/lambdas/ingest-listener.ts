@@ -36,10 +36,14 @@ const validateUrl = (url: string): string => {
   }
 };
 
+if (!process.env.API_ENDPOINT) {
+  throw new Error('API_ENDPOINT environment variable is required');
+}
+
 const CONDUCTOR_BASE_URL = validateUrl(process.env.CONDUCTOR_BASE_URL);
 const WORKFLOW_TABLE = process.env.WORKFLOW_TABLE;
 const OUTPUT_BUCKET = process.env.OUTPUT_BUCKET;
-const API_ENDPOINT = process.env.API_ENDPOINT || 'https://l4xzyw23ff.execute-api.us-east-1.amazonaws.com/prod';
+const API_ENDPOINT = process.env.API_ENDPOINT;
 
 export const handler: SQSHandler = async (event: SQSEvent, context: Context) => {
   console.log(JSON.stringify({ message: 'Processing SQS messages', count: event.Records.length }));
