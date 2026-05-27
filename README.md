@@ -298,11 +298,15 @@ Both implementations demonstrate security best practices:
 
 ---
 
-## 📚 Additional Resources
+## 🤖 Amazon Q Developer Prompts
 
-### Documentation
-- [AWS Step Functions Documentation](https://docs.aws.amazon.com/step-functions/)
-- [AWS MediaConvert Documentation](https://docs.aws.amazon.com/mediaconvert/)
+We used Amazon Q Developer to accelerate development of both implementations. See the full prompts that shaped each solution, including architecture specifications, code standards, and security requirements:
+
+📄 **[Amazon Q Prompts](./AMAZON_Q_PROMPTS.md)**
+
+---
+
+## 📚 Additional Resources
 - [Netflix Conductor Documentation](https://conductor.netflix.com/)
 - [AWS CDK Documentation](https://docs.aws.amazon.com/cdk/)
 - [Migration Blog Post](https://aws.amazon.com/blogs/migration/)
